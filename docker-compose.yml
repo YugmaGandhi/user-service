@@ -1,0 +1,39 @@
+# Use version 3.8 of the docker-compose file format. It's just a syntax version.
+version: '3.8'
+
+# This is the main section where we define all the containers (services) we want to run.
+services:
+  # We are defining one service and naming it 'postgres'.
+  postgres:
+    # Instruction: "Go to Docker Hub and find the official software image named 'postgres', specifically version 15."
+    image: postgres:15
+
+    # Give the running container a friendly, predictable name so we can easily find it.
+    container_name: bidify-postgres
+
+    # A reliability rule: "If this container ever stops or crashes, automatically restart it."
+    restart: always
+
+    # These are variables we pass into the container to configure the postgres software when it starts for the first time.
+    environment:
+      POSTGRES_USER: admin           # Sets the default superuser name.
+      POSTGRES_PASSWORD: mysecretpassword # Sets the password for that user.
+      POSTGRES_DB: bidify_db         # Creates an empty database with this name on startup.
+
+    # This handles networking. It connects a port on your computer to a port inside the container.
+    ports:
+      # Format is "HOST_PORT:CONTAINER_PORT".
+      # This exposes the PostgreSQL server running inside the container on port 5432
+      # and makes it accessible from your main computer (the "host") on port 5432.
+      - "5432:5432"
+
+    # This is the most important part for saving your data.
+    volumes:
+      # Links a folder managed by Docker on your machine named 'postgres_data'
+      # to the folder inside the container where PostgreSQL stores its database files.
+      # This ensures that even if you delete the container, your data remains safe.
+      - postgres_data:/var/lib/postgresql/data
+
+# This section officially declares the named volume 'postgres_data' so Docker can manage it.
+volumes:
+  postgres_data:
